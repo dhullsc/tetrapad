@@ -26,9 +26,7 @@ What it does to stay on the right side:
 
 Needs Android 8.0 or newer and an up-to-date Android System WebView.
 
-This repository holds the source only. [Build](#build) says how to make the APK.
-
-1. Copy the APK to the phone and open it.
+1. On the phone, download the APK from the [latest release](https://github.com/dhullsc/tetrapad/releases/latest) and open it.
 2. Allow the app you opened it with to install unknown apps, when Android asks.
 
 Or over USB: `adb install <the APK>`.
