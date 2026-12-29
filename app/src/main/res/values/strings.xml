@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">TetraPad</string>
+    <string name="touch_controls">Touch controls</string>
+
+    <string name="hold_exit">Hold the exit button to leave the game</string>
+    <string name="press_again_to_leave">Press back again to leave the game</string>
+    <string name="press_again_to_exit">Press back again to exit</string>
+
+    <string name="connecting">Connecting to TETR.IO…</string>
+    <string name="retry">Try again</string>
+    <string name="error_title">TETR.IO can’t be loaded</string>
+    <string name="error_connection">Check your internet connection. (%1$s)</string>
+    <string name="error_server">The server answered with error %1$d. It may be busy or down for maintenance.</string>
+    <string name="error_certificate">The connection isn’t secure. If this Wi-Fi network has a sign-in page, open it in your browser first.</string>
+    <string name="error_redirect">This network leads to %1$s instead. If it has a sign-in page, open it in your browser first.</string>
+    <string name="error_crashed">The game keeps running out of memory or crashing. Closing other apps may help.</string>
+    <string name="error_old_webview">Android System WebView is too old. Update it in the Play Store, then open TetraPad again.</string>
+
+    <string name="no_browser">No browser found to open this link</string>
+    <string name="no_file_picker">No app found for choosing files</string>
+    <string name="file_saved">File saved</string>
+    <string name="file_not_saved">The file couldn’t be saved</string>
+    <string name="file_too_big">This file is too big to save here</string>
+</resources>

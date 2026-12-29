@@ -1,0 +1,2 @@
+<!doctype html><meta name=viewport content="width=device-width"><body style="font:20px monospace"><input id=i><pre id=o></pre><script>
+window.log=[];for(const t of ['keydown','keyup'])addEventListener(t,e=>{log.push({t,code:e.code,key:e.key,kc:e.keyCode,rep:e.repeat,tr:e.isTrusted,ts:Math.round(e.timeStamp)});o.textContent=JSON.stringify(log.slice(-8),null,1)});</script>

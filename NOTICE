@@ -1,0 +1,24 @@
+TetraPad
+========
+An unofficial Android app for playing TETR.IO with touch controls. It is not made, endorsed or supported by TETR.IO.
+It opens the live site, https://tetr.io, in Android's own WebView. No TETR.IO code, art, fonts, music or sounds are
+included in this app; all of that belongs to its owners and is loaded from their site.
+
+TetraPad is free software under the GNU Lesser General Public License, version 3. See LICENSE and LICENSE.GPL-3.0.
+
+Techmino
+--------
+https://github.com/26F-Studio/Techmino
+Copyright (c) 2019-2022 26F Studio. GNU Lesser General Public License, version 3.
+- The on-screen controls are a Kotlin port, changed to send key presses to a web page, of parts/virtualKey.lua,
+  parts/scenes/game.lua, parts/scenes/setting_touch.lua, parts/scenes/setting_touchSwitch.lua and parts/gameTables.lua
+  (commit 7d32eb19ff627e2bc7853b841ae806373817ab36). Each ported file says so at the top.
+- The button icons are Techmino's media/image/virtualkey.png, unchanged, drawn by C₂₉H₂₅N₃O₅.
+- Copies of virtualKey.lua and game.lua are used by the tests (app/src/test/resources/techmino). They are not in the app.
+"TECHMINO" and "26F Studio" are trademarks of 26F Studio, which has no connection with this app.
+
+Libraries in the app
+--------------------
+AndroidX Core, Activity, WebKit and the libraries they use: copyright The Android Open Source Project, Apache License 2.0
+Kotlin standard library and coroutines: copyright JetBrains s.r.o. and contributors, Apache License 2.0
+https://www.apache.org/licenses/LICENSE-2.0

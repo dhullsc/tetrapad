@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the touch control settings. WebView's data, which holds the TETR.IO login, must not leave the device. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="controls.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="controls.xml" />
+    </device-transfer>
+</data-extraction-rules>

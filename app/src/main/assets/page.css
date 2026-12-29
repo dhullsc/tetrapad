@@ -1,0 +1,280 @@
+/* TetraPad phone layout for tetr.io. A user stylesheet: it only restyles what the live page renders.
+   Everything hangs off :root[data-tp], which page.js sets, so without the app this file does nothing.
+   TETR.IO sizes its interface in em/rem, so one root size scales it all; the rest is per-screen layout. */
+
+:root[data-tp] {
+  --tp-fs: clamp(9.5px, calc(var(--tp-h, 412px) * .0268 * var(--tp-scale, 1)), 22px);
+  --tp-rail: calc(max(11.5em, 14vw) + var(--tp-l, 0px));  /* left column: Back button and link icons */
+  --tp-gap: calc(var(--tp-fs) * .8);  /* absolute, so nested font sizes can't change it */
+  --tp-end: calc(1.2em + var(--tp-r, 0px));
+  --tp-touch: 44px;
+}
+:root[data-tp], :root[data-tp] body { font-size: var(--tp-fs); }
+:root[data-tp] { overflow: hidden; }  /* the root never scrolls, but its invisible scrollbar ate touches along the right edge */
+:root[data-tp] body { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; overscroll-behavior: none; }
+:root[data-tp] #pixi { touch-action: none; }
+
+/* ---------- frame: slim header, no footer strip, everything clear of the camera cutout ---------- */
+:root[data-tp] #menus #header { height: 4em; }
+:root[data-tp] #menus #header_text { left: calc(.5em + var(--tp-l, 0px)); top: .42em; }
+:root[data-tp] #menus #me { right: calc(1em + var(--tp-r, 0px)); }
+:root[data-tp] #menus #social_tray { right: calc(17em + var(--tp-r, 0px)); }
+:root[data-tp] #menus #footer { display: none; }
+:root[data-tp] #menus #side_logo { left: calc(1em + var(--tp-l, 0px)); bottom: 1em; width: calc(var(--tp-rail) - var(--tp-l, 0px) - 2em); }
+:root[data-tp] #menus[data-menu-type=home] #side_logo { display: none; }
+
+/* Back: a full-width tab in the rail, big enough for a thumb. */
+:root[data-tp] :is(#back, #list_request_back) {
+  position: fixed; top: calc(var(--tp-fs) * 4 + 2px + var(--tp-gap)); left: 0; box-sizing: border-box; font-size: 1.8em; z-index: 13;
+  width: calc((var(--tp-rail) - var(--tp-l, 0px)) / 1.8 * .92 + var(--tp-l, 0px)); min-height: max(2.4em, var(--tp-touch));
+  display: flex; align-items: center; justify-content: center; padding: .1em .3em 0 calc(.3em + var(--tp-l, 0px));
+}
+:root[data-tp] :is(#back, #list_request_back):not(.hidden), :root[data-tp] :is(#back, #list_request_back):not(.hidden):hover { transform: none; }
+:root[data-tp] :is(#back, #list_request_back):not(.hidden):active { transform: translateX(-.25em); }
+
+/* Link icons: from a strip that covered the menu to a tidy block in the rail. */
+:root[data-tp] #menus #footer_buttons {
+  left: calc(1em + var(--tp-l, 0px)); right: auto; bottom: 1em; width: calc(var(--tp-rail) - var(--tp-l, 0px) - 2em);
+  display: grid; grid-template-columns: 1fr 1fr; gap: .6em; transition: .3s opacity;
+}
+:root[data-tp] #menus.hidden #footer_buttons, :root[data-tp] #menus:not([data-menu-type=home]) #footer_buttons { bottom: 1em; opacity: 0; pointer-events: none; }
+:root[data-tp] .footer_button { top: 0; margin: 0; height: auto; min-height: var(--tp-touch); box-sizing: border-box; font-size: 2.3em; display: flex; align-items: center; justify-content: center; padding: .1em 0 0; border-bottom: 3px solid #0e0f11; }
+:root[data-tp] .footer_button:hover { transform: none; }
+:root[data-tp] .footer_button:active { transform: scale(.95); }
+:root[data-tp] #footer_logo_wrapper { display: flex; align-items: center; justify-content: center; min-height: var(--tp-touch); }
+:root[data-tp] #footer_logo { top: 0; height: 1.7em; opacity: .3; }
+
+/* ---------- content column: fills the screen from the rail to the right edge ----------
+   The site pins this column to 70vw/15vw in dozens of rules; block children just need to go back to auto width. */
+:root[data-tp] .right_scroller {
+  --lpadded: var(--tp-rail);  /* TETR.IO's own variable for this column's left offset */
+  top: calc(4em + 2px); bottom: 0; padding: var(--tp-gap) var(--tp-end) calc(var(--tp-gap) + var(--tp-b, 0px)) var(--tp-rail); overscroll-behavior: contain;
+}
+/* The small video ad would lie on top of the buttons on the right. page.js marks it, and it goes under the Back button instead,
+   while the menu moves over to make room. The login screen, rooms and the like have no free column,
+   so there it stays where the site puts it. */
+:root[data-tp]:not(:has(#menus:is([data-menu-type=none], [data-menu-type=lobby], [data-menu-type=zenith], [data-menu-type=victory], [data-menu-type=endleague]))) [data-tp-video] {
+  left: calc(4px + var(--tp-l, 0px)); right: auto !important; bottom: auto !important; margin: 0 !important; transition: transform .3s;
+  top: calc(var(--tp-fs) * 4 + 2px + 2 * var(--tp-gap) + max(var(--tp-fs) * 4.32, var(--tp-touch)));
+}
+:root[data-tp]:has(#menus[data-menu-type=home]) [data-tp-video] { top: calc(var(--tp-fs) * 4 + 2px + var(--tp-gap)); }  /* no Back button */
+:root[data-tp]:not(:has(#menus:is([data-menu-type=none], [data-menu-type=lobby], [data-menu-type=zenith], [data-menu-type=victory], [data-menu-type=endleague]))) [data-tp-video=waiting] { transform: translateX(calc(-100% - 20px - var(--tp-l, 0px))); }
+:root[data-tp] .right_scroller { transition-property: transform, opacity, padding-left; }
+:root[data-tp][data-tp-video] { --tp-icon: clamp(6vw, 30vw - 147px, 15vw); }  /* on small phones the tiles get narrower, so their icons do too */
+:root[data-tp][data-tp-video] .right_scroller { --lpadded: max(var(--tp-video) + var(--tp-l, 0px) + 12px, var(--tp-rail)); padding-left: max(var(--tp-video) + var(--tp-l, 0px) + 12px, var(--tp-rail)); }
+/* While the site's video ad is up it narrows this column so nothing sits under the ad. Keep that. */
+:root[data-tp] .mpmpu-mounted .mpmpu-crushable { --lpadded: max(330px + var(--tp-l, 0px), var(--tp-rail)); padding-left: max(330px + var(--tp-l, 0px), var(--tp-rail)); }
+:root[data-tp] .menu_fullscreen { top: calc(4em + 2px); bottom: 0; }
+:root[data-tp] .menu_fullscreen > .right_scroller { top: 0; }
+:root[data-tp] .right_scroller :is(.scroller_block, .centered_block, .multilog_empty, .rc_moreinfo, .custom_tabs, #custom_content_container, #tetra_live, #tetra_achievement_header, #outdated_warning, #electron_ota_busy, #electron_ota_done) { width: auto; }
+:root[data-tp] .right_scroller > .scroller_block { margin-bottom: var(--tp-gap); }
+:root[data-tp] .right_scroller > .scroller_input { width: 100%; box-sizing: border-box; left: 0; margin-bottom: var(--tp-gap); min-height: var(--tp-touch); }
+:root[data-tp] .right_scroller > .bau { width: auto !important; margin-left: 0; }  /* ad slots, sized for the desktop column */
+:root[data-tp] :is(#insiders_upsell, #league_tltimer) { margin-left: calc(-1 * var(--tp-rail)); }
+:root[data-tp] :is(#mm_playercount, #mm_avgtime) { margin-right: 0; }
+
+/* The desktop hover slide sticks after a tap on touch screens. Press feedback stays. */
+:root[data-tp] .scroller_item { left: 0; margin-bottom: var(--tp-gap); }
+:root[data-tp] .right_scroller > .scroller_item { width: auto; margin-right: 0; }
+:root[data-tp] .scroller_item:hover { transform: none; filter: none; }
+:root[data-tp] .scroller_item:active { transform: scale(.985); filter: brightness(1.45); }
+
+/* ---------- Home / Solo / Multiplayer: the whole menu on one screen ---------- */
+:root[data-tp] :is([data-menuview=home], [data-menuview=play1p], [data-menuview=playmulti]):not(.thidden) { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(min-content, 1fr); gap: var(--tp-gap); }
+:root[data-tp] :is([data-menuview=home], [data-menuview=play1p], [data-menuview=playmulti]) > .scroller_item { height: auto; min-height: 6.6em; margin: 0; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 0 .8em 0 min(13em, var(--tp-icon, 15vw)); container-type: inline-size; }
+:root[data-tp] :is([data-menuview=home], [data-menuview=play1p], [data-menuview=playmulti]) > .scroller_item.hidden { display: none; }
+:root[data-tp] :is([data-menuview=home], [data-menuview=play1p], [data-menuview=playmulti]) > .scroller_item > img { top: 50%; left: min(.9em, 1.1vw); height: min(5em, var(--tp-icon, 15vw) * .36); transform: translateY(-50%); }
+:root[data-tp] :is([data-menuview=home], [data-menuview=play1p], [data-menuview=playmulti]) > .scroller_item > h1 { position: static; font-size: 2.2em; font-size: min(2.45em, 11.6cqi, 2.95vw); line-height: 1.1; white-space: nowrap; }
+:root[data-tp] :is([data-menuview=home], [data-menuview=play1p], [data-menuview=playmulti]) > .scroller_item > p { position: static; font-size: 1.28em; font-size: min(1.28em, max(7.6cqi, 9.5px)); line-height: 1.1; }
+:root[data-tp] :is([data-menuview=home], [data-menuview=play1p], [data-menuview=playmulti]) > :is(#play_returntoroom, .scroller_input, #outdated_warning, #insiders_upsell, #electron_ota_busy, #electron_ota_done, .ceriad) { grid-column: 1 / -1; }
+:root[data-tp] #play_returntoroom { order: -1; }
+:root[data-tp] #multi_join { align-self: start; margin: 0; }
+:root[data-tp] [data-menuview=playmulti]:not(.thidden) { grid-template-rows: auto; }
+:root[data-tp] .player_count { right: .35em; font-size: 1.7em; top: auto; bottom: .3em; padding: .28em .45em .1em; }
+:root[data-tp] .menu_event_tag { position: absolute; top: 0; right: .7rem; margin: 0; padding: .26em .6em .15em; font-size: min(1.35rem, 1.65vw); }
+/* Seasonal banner takes the sixth tile instead of pushing the menu off-screen. Bigger screens have an ad after the tiles. */
+:root[data-tp] #homebanner { order: 9; height: 0; min-height: 100%; }  /* as tall as its row, without making the row taller */
+:root[data-tp] [data-menuview=home] > .ceriad { order: 10; height: auto; margin: 0; }
+:root[data-tp] #homebanner { min-width: 0; margin: 0; display: flex; align-items: center; justify-content: center; }
+:root[data-tp] #homebanner:empty { display: none; }
+:root[data-tp] #homebanner:empty ~ #sig_about { grid-column: 1 / -1; }
+:root[data-tp] #homebanner img { position: static; width: 100%; height: auto; max-height: 100%; margin: 0; object-fit: contain; }
+
+:root[data-tp] body.anon .scroller_block.block_anon::after, :root[data-tp] body.anon .scroller_item.block_anon::after { font-size: 1.5em; display: flex; align-items: center; }
+
+/* The "which kind of room?" chooser. */
+:root[data-tp] #list_request_scroller { top: 0; padding-top: calc(4em + 2px + var(--tp-gap)); }
+:root[data-tp] #list_request_scroller > .scroller_item { font-size: 1.2em; }
+
+/* Tetra Channel landing: tiles in two columns. */
+:root[data-tp] [data-menuview=tetra]:not(.thidden) { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--tp-gap); align-content: start; }
+:root[data-tp] [data-menuview=tetra] > * { grid-column: 1 / -1; }
+:root[data-tp] [data-menuview=tetra] > :is(#tetra_standalone, #tetra_leaderboards, .hw) { grid-column: auto; min-width: 0; }
+:root[data-tp] .mega_block { height: auto; min-height: 4.6em; }
+:root[data-tp] .mega_block.hw { width: auto; margin-left: 0; margin-top: 0; }
+
+/* ---------- room lobby: three panels between the header and a START bar ----------
+   The site hangs START, SWITCH and the return buttons below the panel, over the footer strip that is gone here. */
+:root[data-tp] :is(#startroom, #room_switchbracket, #roommodeblurb, #room_auto_info, #room_ingame_warning, #backtoleague) { bottom: var(--tp-b, 0px); }
+:root[data-tp] :is(#backtoroom, #backtoleague) { padding-right: calc(1em + var(--tp-r, 0px)); transform: none; min-height: var(--tp-touch); box-sizing: border-box; }
+:root[data-tp] :is(#startroom, #room_switchbracket):hover { transform: none; }
+:root[data-tp] #roommodeblurb { right: calc(.5em + var(--tp-r, 0px)); }
+:root[data-tp] #room_switchbracket { left: 0; padding-left: var(--tp-l, 0px); }
+:root[data-tp] #leaveroom:not(.hidden) { top: calc(var(--tp-fs) * -4 - 2px); left: 0; transform: none; min-height: max(var(--tp-touch), calc(var(--tp-fs) * 4)); box-sizing: border-box; display: flex; align-items: center; padding: 0 1.2em 0 calc(1.2em + var(--tp-l, 0px)); }
+/* Side panels give way on narrow screens so the settings in the middle stay usable. */
+:root[data-tp] #roomview { --tp-pane: min(24em, 28vw); --tp-side: calc(var(--tp-pane) + var(--tp-l, 0px)); --tp-foot: calc(5.4em + var(--tp-b, 0px)); }
+/* The strip under the panels belongs to an ad. It keeps its full height whenever one is actually there. */
+:root[data-tp] body:not(.ceriad_disabled) #roomview:not(.sysroom):has(> .room_content_ceriad > *) { --tp-foot: calc(5.4em + 96px + var(--tp-b, 0px)); }
+:root[data-tp] #roomview > .room_content_ceriad { bottom: calc(5.4em + var(--tp-b, 0px)); }
+:root[data-tp] :is(#room_players_container, #room_content_container, #room_chat_container) { top: var(--tp-gap); bottom: var(--tp-foot); box-sizing: border-box; display: flex; flex-direction: column; }
+:root[data-tp] .sysroom:not(.hosting) #room_content_container { display: none; }
+:root[data-tp] #room_players_container { left: 0; width: var(--tp-side); padding-left: var(--tp-l, 0px); }
+:root[data-tp] #room_content_container { left: calc(var(--tp-side) + var(--tp-gap)); right: calc(var(--tp-pane) + var(--tp-r, 0px) + var(--tp-gap)); }
+:root[data-tp] #room_chat_container { right: 0; width: calc(var(--tp-pane) + var(--tp-r, 0px)); padding-right: var(--tp-r, 0px); }
+:root[data-tp] :is(#room_players_container, #room_content_container, #room_chat_container) > h1 { flex: none; margin-top: .4em; margin-bottom: .3em; }
+:root[data-tp] #roomview:is(*, .sysroom, .ceriad_right_aligned_experiment) :is(#room_players, #room_chat, .room_content) { flex: 1 1 0; min-height: 0; height: auto !important; }
+:root[data-tp] #room_content_container > :is(.room_tabs, #room_opts_save) { flex: none; }
+:root[data-tp] #room_opts_save { padding: .6em 0 .4em; }
+:root[data-tp] #chat_input { position: static; flex: none; width: auto; min-height: var(--tp-touch); box-sizing: border-box; margin: .3em .5em .5em; }
+
+/* Results and Tetra League: an ad slot sits above the main button and pushes it off a short screen. Same slot, one step later. */
+:root[data-tp] :is(.right_scroller.results, #leagueview):not(.thidden) { display: flex; flex-direction: column; }
+:root[data-tp] :is(.right_scroller.results, #leagueview) > * { flex: none; }
+:root[data-tp] :is(.right_scroller.results, #leagueview) > .ceriad { order: 1; }
+:root[data-tp] #leagueview > .ceriad ~ .scroller_block:not(#enter_matchmaking, #matchmaking_unavailable, #matchmaking_banned) { order: 2; }
+:root[data-tp] .right_scroller.results > #results_replayinfo_anchor ~ .scroller_block { order: 2; }
+:root[data-tp] .resultslike .bigscore { font-size: min(6vw, 4.6em); padding-top: .15em; }
+
+:root[data-tp] .glasstop { margin-top: calc(-1 * var(--tp-gap)); }
+:root[data-tp] #league_tltimer { padding: .9rem 2rem .7rem; }
+/* End of a League match: result, players and replay, then chat and standing side by side, all in one scroll. NEXT floats on top. */
+:root[data-tp] #endleagueview > .right_scroller { padding-left: var(--tp-end); padding-bottom: calc(6em + var(--tp-b, 0px)); }
+:root[data-tp] :is(#leagueresult, .leagueplayers) { margin-right: 0; }
+:root[data-tp] #leagueresult { font-size: min(5vw, 3.6em); line-height: 1; }
+:root[data-tp] .leagueplayer .leagueplayer_count { font-size: 3.6em; margin: 0; }
+:root[data-tp] :is(#league_chat_container, #league_standing_container) { position: relative; inset: auto; float: left; width: calc(50% - var(--tp-gap) / 2); box-sizing: border-box; }
+:root[data-tp] #league_standing_container { float: right; }
+:root[data-tp] :is(#league_chat, #league_standing) { height: 13em; }
+:root[data-tp] #league_chat_input { position: static; box-sizing: border-box; width: calc(100% - 1.4em); margin: .3em .6em .6em; min-height: 40px; }
+:root[data-tp] :is(#backtoleague, #backtoroom) { z-index: 5; }
+/* Account: rows whose only content is a floating button need a height of their own. */
+:root[data-tp] .scroller_block.zero:has(> .button_tr_h:only-child) { min-height: 46px; box-sizing: border-box; }
+:root[data-tp] .scroller_block.zero:has(> #config_account_supporter_support) { min-height: 7em; box-sizing: border-box; }
+/* A fixed 950px showcase. */
+@media (max-width: 1150px) { :root[data-tp] #tetra_achievement_case { zoom: .8; } }
+@media (max-width: 880px) { :root[data-tp] #tetra_achievement_case { zoom: .65; } }
+@media (max-width: 720px) { :root[data-tp] #tetra_achievement_case { zoom: .52; } }
+
+/* Quick Play: a sheet that slides up over the tower. The site keeps 20vh free above it; here only the header's height. */
+:root[data-tp] .menuslide_host { --tp-sheet: calc(var(--tp-fs) * 4 + 2px + var(--tp-gap)); padding-top: var(--tp-sheet); }
+:root[data-tp] .menuslide_host.rolledup { transform: translateY(calc(100vh - var(--tp-sheet) - 3.4rem - var(--tp-b, 0px))); }
+:root[data-tp] :is(.menuslide_host.hidden, body.multiplextransitionlock #zenithmenu) { transform: translateY(calc(100vh - var(--tp-sheet) + 3rem)); }
+:root[data-tp] .menuslide .menuslide_rollup { padding: 1rem 1rem .7rem; }
+:root[data-tp] #leavezenith:not(.hidden) { left: 0; top: var(--tp-gap); transform: none; min-height: var(--tp-touch); box-sizing: border-box; display: flex; align-items: center; padding: .1em 1.4em 0 calc(1.2em + var(--tp-l, 0px)); }
+
+/* ---------- dialogs and sign-in: larger than the menus, because this is where people type ---------- */
+:root[data-tp] .oob_modal { font-size: calc(var(--tp-fs) * 1.3); max-height: calc(100vh - 3em); overflow: hidden auto; overscroll-behavior: contain; }
+:root[data-tp] .oob_modal::-webkit-scrollbar { width: 0; height: 0; }
+:root[data-tp] .oob_modal:has(> :is(.oob_button_holder, .oob_button_full):last-child) { padding-bottom: 0; }  /* the footer's negative margin would otherwise scroll */
+:root[data-tp] .oob_modal > :is(.oob_button_holder, .oob_button_full):last-child { margin-bottom: 0; }
+:root[data-tp] .oob_modal.oob_login_wide { width: min(38em, 92vw - 2em); }
+:root[data-tp] .oob_modal :is(input:not([type=range], [type=checkbox]), select) { min-height: var(--tp-touch); box-sizing: border-box; }
+:root[data-tp] .oob_modal :is(.oob_button, .oob_button_holder > *) { min-height: 40px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+:root[data-tp] .oob_modal .oob_button_full { min-height: var(--tp-touch); display: flex; align-items: center; justify-content: center; }
+:root[data-tp] .preform { display: none; }  /* site statistics that would collide with the logo at this height */
+/* With the keyboard up there is barely room for the field itself: drop the decoration. */
+@media (max-height: 260px) {
+  :root[data-tp] :is(#preload_header, #osk_logo, #osk_text, #version_name) { visibility: hidden; }
+  :root[data-tp] .oob_modal hr, :root[data-tp] .oob_modal p.modal_also { display: none; }
+  :root[data-tp] #menus #header { display: none; }
+  :root[data-tp] .right_scroller { top: 0; }
+}
+
+/* ---------- touch-sized controls ---------- */
+:root[data-tp] .checkbox { padding: max(.32em, 7px) 0; }
+:root[data-tp] .control_button { padding: .62em .45em .36em; min-height: 38px; box-sizing: border-box; }
+:root[data-tp] .replayinfo > .watchreplay { margin: -.2em 0 -.2em .35em; top: 0; left: 0; vertical-align: middle; line-height: 1; padding: .4em .5em 0; }
+:root[data-tp] :is(.button_tr_i, .button_tr) { padding: .5em .6em .3em; min-height: 38px; box-sizing: border-box; }
+:root[data-tp] :is(.watchreplay, .replayid) { min-height: 38px; min-width: 38px; box-sizing: border-box; }
+:root[data-tp] :is(.credit_tm, #config_account_banner_link) { padding: .55em .3em; }
+:root[data-tp] .room_tab { padding: .85em 0 .7em; }
+:root[data-tp] .scroller_block.collapsible > h1 { padding: .25em 0; margin: -.25em 0; }
+:root[data-tp] .music_picker { padding: .45em .6em .3em 0; top: .15em; }
+:root[data-tp] .room_config_row { padding: .35em 0; align-items: center; }
+:root[data-tp] .room_config_item:not([type=range]) { min-height: 36px; box-sizing: border-box; }
+:root[data-tp] .room_config_row .checkbox { padding: 0; }
+:root[data-tp] .keybind_custom { padding: .6em 0 .4em; font-size: .9em; }
+:root[data-tp] :is(#swb_addendum, #sr_playercount, #igw_addendum) { font-size: max(.42em, 9.5px); }
+:root[data-tp] :is(.room_listing_info, .room_listing_extra, .record_ts, .record_extra, .rc_moreinfo) { font-size: 1em; }
+
+/* Sliders: the site draws a 3px-high input. Keep that look, but make the whole row grabbable. */
+:root[data-tp] .stat { height: 3.8em; }
+:root[data-tp] .stat > .stat_name { top: .88em; }
+:root[data-tp] .stat > .stat_field { top: .5em; }
+:root[data-tp] .stat > :is(.stat_range_lower, .stat_range_upper, .stat_range_23) { top: 2.6em; font-size: max(.87em, 9.5px); }
+:root[data-tp] #menus input[type=range] { pointer-events: none; }  /* page.js moves them */
+:root[data-tp] #menus :has(> input[type=range]) { touch-action: pan-y; }
+:root[data-tp] .range { background: transparent; }
+:root[data-tp] .stat > .range { top: 0; margin-top: 0; height: 100%; }
+:root[data-tp] .range:not(.stat_range) { height: 2.4em; margin-top: -.45em; }
+:root[data-tp] .range::-webkit-slider-runnable-track { height: .25em; background: #0b0d11; border-radius: 2px; }
+:root[data-tp] .range::-webkit-slider-thumb { width: 1.5em; height: 1.7em; margin-top: -.72em; box-sizing: border-box; background-color: #2b3450; border-color: #4b5b86 #36415f #171c2b #232b42; }
+:root[data-tp] .range:active::-webkit-slider-thumb { background-color: #5b70a8; }
+/* Room and custom-game sliders paint their fill on the input itself, so grow the padding, not the bar. */
+:root[data-tp] .minor_range { box-sizing: content-box; height: .3em; padding: 1.3em 0; margin: 0; background-clip: content-box !important; }
+
+/* Setting descriptions are title="" tooltips, which Android never shows. page.js puts them here when a setting is tapped. */
+:root[data-tp] .rc_moreinfo { font-size: 0; }
+:root[data-tp] .rc_moreinfo::after { content: "tap a setting for more info"; font-size: var(--tp-fs); }
+#tetrapad_tip {
+  position: fixed; z-index: 99999999999; left: calc(var(--tp-rail) + 1em); right: calc(var(--tp-end) + 1em); bottom: calc(.8em + var(--tp-b, 0px)); padding: .7em 1em .5em;
+  background: #05060af2; border: 1px solid #fff3; border-radius: 4px; box-shadow: 0 3px 12px #000c; color: #fff; font: 500 1.35em/1.25 HUN, sans-serif; text-align: center;
+  pointer-events: none; opacity: 0; transform: translateY(.6em); transition: .15s opacity, .15s transform;
+}
+#tetrapad_tip.shown { opacity: 1; transform: none; }
+
+/* ---------- in game ----------
+   While the user is playing, the app lets nothing but the game itself load, so no ad does. What remains of one are empty frames. */
+:root[data-tp] body.ingame_phys:not(.spectating) :is([id^=ceriad-ingame], #fs-sticky-footer, #ogy-ad-slot, #primisPlayerContainerDiv, [data-tp-ad]) { display: none !important; }
+
+/* When watching others play there are ads. TETR.IO's ad networks lay a banner over the bottom of the screen, which on a phone is
+   the last rows of the board. It gets a strip at the top instead, and page.js moves the game down to make room. The ad stays
+   fully visible. page.js marks any other ad that turns up at the bottom, and it goes the same way. */
+:root[data-tp] #pixi { transition: transform .2s ease-out; }
+:root[data-tp] body:is(.ingame, .ingame_phys) :is(#ceriad-ingame-bottom_rail, #fs-sticky-footer, #fs-sticky-footer > .fs-sticky-wrapper, #ogy-ad-slot#ogy-ad-slot, [data-tp-ad]) { top: var(--tp-t, 0px) !important; bottom: auto !important; }
+:root[data-tp] body:is(.ingame, .ingame_phys) #ogy-ad-slot#ogy-ad-slot { left: var(--tp-l, 0px) !important; right: var(--tp-r, 0px) !important; min-width: 0 !important; margin: 0 !important; }  /* its close button is in the corner */
+:root[data-tp] body:is(.ingame, .ingame_phys) #fs-sticky-footer { background: none !important; pointer-events: none; }  /* the strip is screen-wide, the ad is not */
+:root[data-tp] body:is(.ingame, .ingame_phys) #fs-sticky-footer > * { pointer-events: auto; }
+:root[data-tp] body:is(.ingame, .ingame_phys) .fs-close-button::before { content: ""; position: absolute; inset: -14px -16px -14px -5px; }
+:root[data-tp] body:is(.ingame, .ingame_phys) #pixi { transform-origin: 50% 0; transform: translateY(var(--tp-ad-y, 0)) scale(var(--tp-ad-s, 1)); }
+:root[data-tp] :is(#zen_panel, #killfeed) { margin-top: var(--tp-ad, 0px); }
+
+/* On bigger screens there are ads on both sides as well, at half height, which is under the buttons. They go up as far as they can. */
+:root[data-tp] #ceriad-ingame-right_rail { top: var(--tp-ad, 0px); transform: none; }
+:root[data-tp] #ceriad-ingame-left_rail { top: calc(var(--tp-ad, 0px) + min(5.2vw, 9.2vh)); transform: none; }  /* below Retry and Exit */
+
+/* Chat during a round: the game keeps its size, so the chat column makes room for the keyboard instead. */
+:root[data-tp] #ingame_chat_container { left: calc(-2em + var(--tp-l, 0px)); bottom: max(var(--tp-ime, 0px), var(--tp-b, 0px)); }
+:root[data-tp] #ingame_chat_input { min-height: var(--tp-touch); box-sizing: border-box; }
+/* TETR.IO keeps the chat box, names and links tappable all match long, right under the left thumb. The app's Chat button opens chat. */
+:root[data-tp] body.ingame_phys:not(.chatfocus) #ingame_chat_container * { pointer-events: none !important; }
+:root[data-tp] body.ingame_phys:not(.chatfocus) #ingame_chat_input { opacity: 0; }
+
+/* Replay toolbar: the site's buttons are 14-27px wide and its seek bar is 4px high. */
+:root[data-tp] #replaytools { padding: 0 var(--tp-r, 0px) var(--tp-b, 0px) var(--tp-l, 0px); }
+:root[data-tp] #replaytools_seekbar::before { content: ""; position: absolute; inset: -16px 0 -8px; }
+:root[data-tp] #replaytools_main { margin-top: 5px; }
+:root[data-tp] #replaytools_main div { box-sizing: border-box; min-width: 44px; height: 44px; font-size: 2.8em; line-height: 1; padding: .3em .1em 0; }
+:root[data-tp] #replaytools_secondary .replaytools_secondary_button { box-sizing: border-box; min-width: 40px; height: 40px; font-size: 1.7em; line-height: 40px; padding: 0 .1em; top: -.75em; position: relative; text-align: center; }
+:root[data-tp] :is(#exit_replay, #exit_spectate) { margin-right: var(--tp-r, 0px); }
+:root[data-tp] :is(#exit_replay, #exit_spectate)::after { content: ""; position: absolute; inset: -10px -12px -16px -24px; }
+
+/* Zen's settings drawer opens on hover, which touch only half emulates: page.js makes its tab a real toggle. */
+:root[data-tp] #zen_panel { padding-right: var(--tp-r, 0px); }
+:root[data-tp]:not([data-tp-drawer]) #zen_panel:is(:hover, :not(:hover)) { transform: translateX(calc(100% - 1.6em - var(--tp-r, 0px))); opacity: .75; transition-duration: .2s; }
+:root[data-tp][data-tp-drawer] #zen_panel:is(:hover, :not(:hover)) { transform: none; opacity: 1; transition-duration: .2s; }
+:root[data-tp] #zen_panel::before { font-size: 2.4em; padding: .55em .7em .35em; }
+:root[data-tp] #zen_panel_content { font-size: 1.15em; overscroll-behavior: contain; }
+:root[data-tp] #zen_panel_content .panel_option { padding: .8em 0 .65em; }
+:root[data-tp] #upsell_zen-try-sidebar p { font-size: 0; }
+:root[data-tp] #upsell_zen-try-sidebar p::after { content: "tap to change settings"; font-size: 1rem; }
